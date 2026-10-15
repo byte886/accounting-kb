@@ -130,7 +130,8 @@
 | **之了课堂采集 SOP** | `docs/development/tools/zlketang-sop.md` | 之了课堂平台：接口契约（switchv2/play_detail/字幕直链）、子课程定位、字幕/视频采集、转文稿预判、知识库生成 |
 | **之了课堂 OKF 模板（v1 定稿）** | `docs/development/knowledge/zlketang-okf-template.md` | OKF 知识详解成品结构（组织层级/四节←三源/frontmatter/正文结构/自检清单）；2026-10-15 按审计第一章 5 篇验收试点定稿 |
 | **之了课堂数据清洗→可用状态流水线** | `docs/development/knowledge/zlketang-data-clean-pipeline.md` | 数据准备理论（4C/五步法/三原则）映射 OKF 流水线；8 阶段映射表、已知脏数据清单、验收清单 8 项、高顿对照；附录含验收发现的两类内容真实性缺陷模式（A 伪例题/B 压缩转述）与排查方法 |
-| **之了课堂 OKF 知识库交接 README** | `docs/development/knowledge/zlketang-okf-handover.md` | 8 门 612 篇 OKF 全貌：目录结构、课程/篇数清单、验收实测、修复轨迹、关键文档/脚本索引、遗留事项 7 条、接手防坑 7 条 |
+| **之了课堂 OKF 知识库交接 README** | `docs/development/knowledge/zlketang-okf-handover.md` | 8 门 612 篇 OKF 全貌：目录结构、课程/篇数清单、验收实测、修复轨迹、关键文档/脚本索引、遗留事项 10 条（答疑融合后更新）、接手防坑 7 条 |
+| **答疑融合校验脚本** | `verify_dayi.py`（仓库根） | 8 门「四、学员补充」答疑引用全量机械校验：四节结构/来源可溯源/frontmatter dayi 声明/篇内与跨篇重复；正则覆盖 4 种来源写法；2026-10-15 答疑融合专项配套 |
 | **并行化工具与课程参数化设计** | `docs/development/guides/parallel-toolkit-design.md` | 面向会计课复用：课程 profile 单一配置、收敛 4 套并发为 2 标准件、流水线总编排、落地与验收 |
 | 课程档案卡说明 | `config/courses/README.md` | profile 是什么、字段口径（正课/配套课、平台、learnStatus）、三语言读取器与换课用法 |
 | 项目 DAG 与并发规划 | `docs/development/project-dag.md` | 任务依赖 DAG、各节点实测时长/并发度、阶段事件触发、换课复用 |
