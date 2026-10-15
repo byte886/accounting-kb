@@ -48,7 +48,7 @@ upload_one() {
   fi
   local logf="$WS/logs/netdisk_$(echo "$name" | tr '/' '_').log"
   echo "[开始] $name $(date '+%H:%M:%S')"
-  if bash "$PROJECT_DIR/scripts/upload_course.sh" "$local_base/$name" "$remote_base/$name" > "$logf" 2>&1; then
+  if bash "$SCRIPT_DIR/upload_course.sh" "$local_base/$name" "$remote_base/$name" > "$logf" 2>&1; then
     echo "OK $name $(date '+%H:%M:%S')" > "$done_flag"
     echo "[完成] $name"
   else

@@ -26,6 +26,7 @@
 | 飞书知识库同步 | 4 | 新结构(14组→92知识点)同步、批量同步建节点、节点内容更新两版 |
 | 侦查/PoC 网络采集 | 3 | 持久化浏览器 PoC、Playwright 网络钩子注入与导出（备用/备查路线） |
 | 高顿课程/讲义采集 | 3 | 正课 glive 讲义 CDN 批量下载；名师课 ep3(saasType13) 大纲梯度章节树清单、讲义 CDN 下载（scripts/cdp/） |
+| 之了课堂采集 | 7 | 目录/元数据（switchv2）、字幕（VTT 直链）、视频（m3u8→mp4）、知识库生成（build_kb），SOP 见 docs/development/tools/zlketang-sop.md（scripts/zlketang/） |
 
 > **全量对齐（2026-09-05；2026-09-07 增补）**：历史脚本已一次性补登；2026-09-07 多课程/并行化改造新增单课总编排器 `run_course_pipeline.sh` 与并发标准件 `lib/parallel.sh`（见「课程配置」末小节），并同步更新各去硬编码脚本条目。新增脚本必须按文末「维护规则」同步登记，并定期用 `ls scripts/ scripts/cdp scripts/ocr scripts/knowledge scripts/lib` 核对，避免再次出现"在跑但没上台账"。
 

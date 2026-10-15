@@ -22,10 +22,10 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 set -e
 
 # 配置
-UPLOAD_SCRIPT="$PROJECT_DIR/scripts/baidu_upload.py"
+UPLOAD_SCRIPT="$SCRIPT_DIR/baidu_upload.py"
 # 主密码不写死：环境变量 > 本机600主密码文件 > 交互（lib/load_enc_pass.sh）
 # shellcheck source=lib/load_enc_pass.sh
-source "$SCRIPT_DIR/lib/load_enc_pass.sh"
+source "$PROJECT_DIR/lib/load_enc_pass.sh"
 
 # 参数检查
 if [ $# -lt 2 ]; then
@@ -117,10 +117,12 @@ upload_directory() {
             
             # 上传文件
             echo "  [上传] $rel_path"
-            if python3 "$UPLOAD_SCRIPT" "$item" "$remote_file" 2>&1 | tail -1; then
+            out=$(python3 "$UPLOAD_SCRIPT" "$item" "$remote_file" 2>&1); rc=$?
+            echo "$out" | tail -1
+            if [ $rc -eq 0 ]; then
                 SUCCESS=$((SUCCESS + 1))
             else
-                echo "    ❌ 上传失败"
+                echo "    ❌ 上传失败 (exit=$rc)"
                 FAILED=$((FAILED + 1))
             fi
             

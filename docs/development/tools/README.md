@@ -19,6 +19,7 @@
 | `playwright-cli-guide.md` | Playwright CLI使用：连接浏览器、执行代码、异常处理 |
 | `browser-cdp-connect-guide.md` | 浏览器CDP连接：用 puppeteer-core 连接日常Chrome（复用登录态）、自动授权、抓包 |
 | `document-download.md` | 文档下载：讲义PDF下载、后台下载方法、验证完整性 |
+| `zlketang-sop.md` | 之了课堂平台：接口契约、字幕/视频采集、转文稿预判、知识库生成 SOP |
 
 ---
 
