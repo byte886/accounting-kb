@@ -63,6 +63,25 @@
 
 ---
 
+## 多平台适配与平台接入层（强制认知）
+
+> 本项目持续接入课程平台（已实证：高顿 gaodun、之了课堂 zlketang，后续还会有更多）。**四阶段流水线是平台无关的统一骨架**；平台差异只发生在"接入层"，禁止把平台专属逻辑混入通用流程。权威方法论＝[多平台统一流水线与新平台接入](project-management/memory/concepts/workflow-multi-platform-pipeline.md)（OKF 工程记忆）。
+
+### 平台接入层（每个平台一套）
+
+| 平台 | 采集契约/SOP | 脚本 | 平台形态差异 |
+|---|---|---|---|
+| 高顿 | `docs/development/api/gaodun-exam-api.md`、`docs/development/guides/exam-workflow.md` | `code/scripts/cdp/*`（做题/试卷接口链路） | 阶段②做题/交卷（接口为主 UI 兜底）；讲义 PDF+OCR |
+| 之了课堂 | `docs/development/tools/zlketang-sop.md` | `code/scripts/zlketang/*`（讲义 point 直取/字幕/作业 AES 解密/答疑/考点树） | **零做题只读采集**（风控红线）；讲义 HTML 文本级直取免 OCR；素材统一落 `data/之了课堂/CPA/{课程}/原始资源/` |
+
+### 新平台接入 7 步清单（简版，详见 concept）
+
+1. 平台勘查（登录态/课程清单/"我的课程"枚举）→ 2. 素材类型盘点（对照素材矩阵，**不默认与旧平台相同**）→ 3. 采集链路打通（接口/解密/反调试 + **风控红线先行**）→ 4. 素材统一落"原始资源/"结构 → 5. OKF 重组（先一门试点三重验收 → 分片并行 → 全量校验）→ 6. 验收（复用验收清单 8 项 + 缺陷模式 A/B 排查，MainAgent 亲自抽验）→ 7. 沉淀（SOP 章节/脚本/TASK_STATUS/concept/交接/地图/git）。
+
+**平台专属坑勿跨平台套用**（之了播放页反调试严禁 CDP、讲义图片 CDN 带 `u/YYYYMM/`；高顿做题最小作答墙钟时长风控；通用纪律＝视频压缩按源实测、转文稿字幕优先）。
+
+---
+
 ## 阶段校验门（强制，必须执行）
 
 ### 为什么需要
