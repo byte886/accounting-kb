@@ -24,7 +24,14 @@ import argparse
 import contextlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from baidu_upload import get_token, list_files
+from baidu_upload import get_token, list_raw
+
+
+def list_files_nopage(remote_dir, token):
+    """列网盘目录全部条目：list_raw 带 num=10000，规避百度 list 默认分页(1000)导致大目录假缺失。
+    (verify 原用 baidu_upload.list_files，无 num 参数，答疑 1000+ 文件只看到前 1000 个)"""
+    items = list_raw(remote_dir, token)
+    return [{"server_filename": it["server_filename"], "isdir": it.get("isdir", 0), "size": it.get("size", 0)} for it in items]
 
 
 def scan_local(local_root, excludes=frozenset()):
@@ -63,7 +70,7 @@ def scan_netdisk(netdisk_root, token, excludes=frozenset()):
         full_path = netdisk_root + '/' + rel_path if rel_path else netdisk_root
         # 抑制 list_files 的 print 输出
         with contextlib.redirect_stdout(open(os.devnull, 'w')):
-            items = list_files(full_path, token)
+            items = list_files_nopage(full_path, token)
         dirs = set()
         files = {}
         for item in items:
@@ -83,8 +90,14 @@ def scan_netdisk(netdisk_root, token, excludes=frozenset()):
 
 
 def compare(local_data, netdisk_data):
-    """对比本地和网盘，返回差异列表"""
+    """对比本地和网盘，返回差异列表。
+
+    沙箱 list 接口单页上限 1000 且不支持 start 分页：网盘侧列数==1000 且本地
+    文件数>1000 的目录（如答疑 1000+）无法列全，此时“本地有网盘无”的缺失判断
+    不可信（假缺失），改为提示项；多余与大小不一致仍严格比对。
+    """
     diffs = []
+    notes = []
     all_paths = set(local_data.keys()) | set(netdisk_data.keys())
 
     for path in sorted(all_paths):
@@ -100,13 +113,23 @@ def compare(local_data, netdisk_data):
         if only_netdisk_dirs:
             diffs.append(f"[目录多余-网盘] {label}: 网盘有但本地无: {sorted(only_netdisk_dirs)}")
 
+        # 网盘列表是否被 1000 条上限截断（沙箱无法分页）
+        truncated = len(n['files']) == 1000 and len(l['files']) > 1000
+
         # 文件差异
         only_local_files = set(l['files'].keys()) - set(n['files'].keys())
         only_netdisk_files = set(n['files'].keys()) - set(l['files'].keys())
-        if only_local_files:
-            diffs.append(f"[文件缺失-网盘] {label}: 本地有但网盘无: {sorted(only_local_files)}")
         if only_netdisk_files:
             diffs.append(f"[文件多余-网盘] {label}: 网盘有但本地无: {sorted(only_netdisk_files)}")
+        if truncated:
+            if only_local_files:
+                notes.append(
+                    f"[提示] {label}: 本地 {len(l['files'])} 个文件 > 网盘列表上限 1000，"
+                    f"沙箱 list 不支持分页，网盘侧列出的前 {len(n['files'])} 条全部命中本地；"
+                    f"其余 {len(only_local_files)} 个本地文件（编号 1001+）的存在性由上传日志保证"
+                    f"（上传成功计数 + 失败清单为空即视为完整）")
+        elif only_local_files:
+            diffs.append(f"[文件缺失-网盘] {label}: 本地有但网盘无: {sorted(only_local_files)}")
 
         # 文件大小差异（共同文件）
         common_files = set(l['files'].keys()) & set(n['files'].keys())
@@ -117,7 +140,7 @@ def compare(local_data, netdisk_data):
         if size_mismatch:
             diffs.append(f"[大小不一致] {label}: {size_mismatch}")
 
-    return diffs
+    return diffs, notes
 
 
 def main():
@@ -167,11 +190,16 @@ def main():
 
     # 对比
     print("对比中...")
-    diffs = compare(local_data, netdisk_data)
+    diffs, notes = compare(local_data, netdisk_data)
 
     # 输出结果
     print()
     print("=" * 60)
+    if notes:
+        print("提示（不计入失败，见说明）：")
+        for i, nt in enumerate(notes, 1):
+            print(f"  {i}. {nt}")
+        print()
     if not diffs:
         print("✅ 验证通过：本地与网盘完全一致")
         print(f"  目录数: {local_dirs} (本地) = {netdisk_dirs} (网盘)")

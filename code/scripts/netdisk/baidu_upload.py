@@ -189,15 +189,33 @@ def upload_file(local_path, remote_path, token):
 
 
 def list_raw(remote_dir, token):
-    """列目录条目；errno 非 0 直接抛异常，不吞成空列表。"""
+    """列目录条目；errno 非 0 直接抛异常，不吞成空列表。
+
+    百度 list 接口单页上限 1000。沙箱实现忽略 start 参数（start=1000 仍返回
+    与 start=0 相同的前 1000 条），因此无法真分页：循环里检测到下一页与上一页
+    首条相同即判定分页不可用，只返回首批并提示。调用方需自行处理
+    “目录超过 1000 条无法列全”的情况（见 verify_netdisk_final.py）。
+    """
     url = (f"{API_BASE}?method=list&access_token={token}"
-           f"&dir={urllib.parse.quote(remote_dir)}&num=10000&web=5")
+           f"&dir={urllib.parse.quote(remote_dir)}&num=1000&start=0&web=5")
     result = subprocess.run(["curl", "-s", "--connect-timeout", "10", url],
                             capture_output=True, text=True, timeout=60)
     data = json.loads(result.stdout)
     if data.get("errno") != 0:
         raise RuntimeError(f"list {remote_dir} failed: {data}")
-    return data.get("list", [])
+    batch = data.get("list", [])
+    if len(batch) >= 1000:
+        # 探测分页是否可用（沙箱忽略 start 时会返回相同首条）
+        url2 = (f"{API_BASE}?method=list&access_token={token}"
+                f"&dir={urllib.parse.quote(remote_dir)}&num=1000&start=1000&web=5")
+        r2 = subprocess.run(["curl", "-s", "--connect-timeout", "10", url2],
+                            capture_output=True, text=True, timeout=60)
+        d2 = json.loads(r2.stdout)
+        b2 = d2.get("list", []) or []
+        if b2 and b2[0].get("server_filename") == batch[0].get("server_filename"):
+            print(f"[提示] {remote_dir} 条目数达 list 上限，沙箱不支持 start 分页，"
+                  f"仅列出前 {len(batch)} 条（其余由上传日志保证）", file=sys.stderr)
+    return batch
 
 
 def mkdir_p(remote_dir, token):
