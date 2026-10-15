@@ -38,12 +38,15 @@ docs/development/
 │   ├── video-processing.md      # 视频处理详细指南（下载/解密/压缩/验证）
 │   ├── transcription.md         # 音频转文字：FunASR环境配置、性能数据
 │   ├── ocr.md                   # OCR文字提取：macOS Vision框架、PDF转图片
-│   └── document-download.md     # 文档下载：CDN直链获取、curl后台下载
+│   ├── document-download.md     # 文档下载：CDN直链获取、curl后台下载
+│   └── zlketang-sop.md          # 之了课堂采集SOP（接口契约/字幕视频/讲义point直取/OKF重组§五-f）
 ├── knowledge/                   # 知识库管理
 │   ├── knowledge-base-organization.md  # 三层架构/14组92点/一篇4节组织规范
-│   └── knowledge-base-sources.md       # 知识库来源清单、优先级与冲突处理
+│   ├── knowledge-base-sources.md       # 知识库来源清单、优先级与冲突处理
+│   ├── zlketang-okf-template.md        # 之了课堂OKF模板（v1定稿）
+│   ├── zlketang-data-clean-pipeline.md # 之了课堂数据清洗→可用状态流水线（验收清单8项/缺陷模式）
+│   └── zlketang-okf-handover.md        # 之了课堂8门OKF交接README（612篇/遗留事项）
 └── templates/                   # 模板
-    ├── KNOWLEDGE_BASE_TEMPLATE.md  # 知识点单篇4节/组父/课程全局模板
     ├── KNOWLEDGE_BASE_TEMPLATE.md  # 知识库内容模板（含知识点单篇、父节点、课程根等全部模板）
     ├── REPORT_TEMPLATE.md          # 任务报告模板
     └── VERIFICATION_TEMPLATE.md    # 通用验证模板（视频/转写专项质检按需）
