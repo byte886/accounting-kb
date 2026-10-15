@@ -1,5 +1,9 @@
 # zlketang（之了课堂）采集脚本
 
+> **文档类型**：Reference（参考资料 — 脚本说明）
+> **更新频率**：脚本新增/参数变更时
+> **维护者**：AI自动维护
+
 > 之了课堂平台资源采集与知识库生成脚本（正式版；工作区过程版在 `data/_workspace/_account/zlketang/`）
 > SOP：`docs/development/tools/zlketang-sop.md`
 

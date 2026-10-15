@@ -1,5 +1,9 @@
 # 之了课堂 OKF 知识库：数据清洗 → 数据可用状态流水线（Data Clean Pipeline）
 
+> **文档类型**：Reference（参考资料 — 方法论）
+> **更新频率**：OKF 流水线规则变化或新增缺陷模式时
+> **维护者**：AI自动维护
+
 > 文档定位：把通用数据准备/数据质量理论映射到"之了课堂原料 → OKF 知识详解"的流水线，
 > 作为 8 门 OKF 重组的质量框架与验收标准。
 > 参考理论：Data Preparation（Domo 4C）、Data Quality Dimensions（Accuracy/Completeness/Consistency/
