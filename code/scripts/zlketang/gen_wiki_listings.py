@@ -236,9 +236,7 @@ def gen_chapter_listing(chapter_name, chapter_dir, title2map):
     lines.append("## 本章概述")
     lines.append("")
     for i, (title, desc) in enumerate(metas, 1):
-        tok = title2map.get(title, ("", "", ""))[0]
-        cell = f"[{title}](https://my.feishu.cn/wiki/{tok})" if tok else title
-        lines.append(f"{i}. **{cell}**：{summarize(desc, 90)}")
+        lines.append(f"{i}. **{title}**：{summarize(desc, 90)}")
     lines.append("")
     lines.append("## 知识点列表")
     lines.append("")
