@@ -28,6 +28,8 @@ import sys
 import time
 from pathlib import Path
 
+import chapter_naming
+
 REPO = Path(__file__).resolve().parents[3]
 
 PROXY_ERR_MARKERS = ("invalid_response", "parse temporary token", "ext err")
@@ -203,8 +205,8 @@ def resolve_obj(node_token):
         return None
 
 
-def gen_chapter_listing(chapter_name, chapter_dir):
-    """生成章清单 md。chapter_dir 含若干篇 md。"""
+def gen_chapter_listing(chapter_name, chapter_dir, title2map):
+    """生成章清单 md。chapter_dir 含若干篇 md。知识点名带 wiki 链接（链接到篇节点）。"""
     metas = []
     for md in sorted(Path(chapter_dir).glob("*.md")):
         if md.name == "README.md":
@@ -234,7 +236,9 @@ def gen_chapter_listing(chapter_name, chapter_dir):
     lines.append("## 本章概述")
     lines.append("")
     for i, (title, desc) in enumerate(metas, 1):
-        lines.append(f"{i}. **{title}**：{summarize(desc, 90)}")
+        tok = title2map.get(title, ("", "", ""))[0]
+        cell = f"[{title}](https://my.feishu.cn/wiki/{tok})" if tok else title
+        lines.append(f"{i}. **{cell}**：{summarize(desc, 90)}")
     lines.append("")
     lines.append("## 知识点列表")
     lines.append("")
@@ -242,13 +246,15 @@ def gen_chapter_listing(chapter_name, chapter_dir):
     lines.append("|-|-|-|")
     for i, (title, desc) in enumerate(metas, 1):
         core = summarize(desc, 130).replace("|", "／")
-        lines.append(f"| {i} | {title} | {core} |")
+        tok = title2map.get(title, ("", "", ""))[0]
+        cell = f"[{title}](https://my.feishu.cn/wiki/{tok})" if tok else title
+        lines.append(f"| {i} | {cell} | {core} |")
     lines.append("")
     return "\n".join(lines)
 
 
-def gen_course_listing(course_name, chapters, course_desc):
-    """生成课程清单 md。chapters = [(章名, 章清单md 或 (篇数, 摘要))]。"""
+def gen_course_listing(course_name, chapters, course_desc, title2map):
+    """生成课程清单 md。chapters = [(章key, 章目录, 篇数, 摘要)]。章节导航表章名带 wiki 链接。"""
     total_posts = sum(ch[2] for ch in chapters)
     lines = [f"# {course_name}", ""]
     lines.append(f"> **课程定位**：{course_desc}")
@@ -269,7 +275,9 @@ def gen_course_listing(course_name, chapters, course_desc):
     lines.append("| 章节 | 知识点数 | 核心内容 |")
     lines.append("|-|-|-|")
     for name, _, posts, core in chapters:
-        lines.append(f"| **{name}** | {posts} | {summarize(core, 100)} |")
+        tok = title2map.get(name, ("", "", ""))[0]
+        cell = f"[**{name}**](https://my.feishu.cn/wiki/{tok})" if tok else f"**{name}**"
+        lines.append(f"| {cell} | {posts} | {summarize(core, 100)} |")
     lines.append("")
     lines.append("## 三、备考建议")
     lines.append("")
@@ -310,8 +318,8 @@ def main():
         log("[错误] 知识详解下没有 NN-科目 目录")
         sys.exit(1)
 
-    # 收集各章（NN 科目下的章目录）
-    chapters = []  # (章名, 章目录, 篇数, 章核心摘要)
+    # 收集各章（NN 科目下的章目录）：key = 序号_章名（与 v2 建树一致），按序号升序
+    chapters = []  # (章key, 章目录, 篇数, 章核心摘要)
     for nn in nn_dirs:
         for ch_dir in sorted(d for d in nn.iterdir() if d.is_dir()):
             posts = [md for md in ch_dir.glob("*.md") if md.name != "README.md"]
@@ -322,7 +330,8 @@ def main():
                 fm = parse_frontmatter(md)
                 descs.append(fm.get("description") or "")
             core = "；".join(d for d in descs if d)[:400]
-            chapters.append((ch_dir.name, str(ch_dir), len(posts), core))
+            chapters.append((chapter_naming.chapter_title(ch_dir.name), str(ch_dir), len(posts), core))
+    chapters.sort(key=lambda c: c[0])
 
     if args.only:
         chapters = [c for c in chapters if args.only in c[0]]
@@ -330,19 +339,13 @@ def main():
         log("[错误] 未匹配到任何章")
         sys.exit(1)
 
-    # 课程名与容器 obj
-    course_name = args.course_name
-    course_obj = None
-    course_node = None
-    # map 里容器行 = parent == 根（第4列为 LGRW... 或标题==课程名）
-    for title, (node, obj, parent) in title2map.items():
-        if title == course_name or (course_name == "" and node and not parent):
-            course_name = course_name or title
-            course_node, course_obj = node, obj
-            break
-    if course_name is None or course_node is None:
-        log("[错误] 找不到课程容器行（课程名=%r）" % course_name)
+    # 课程名与容器 obj：容器行 = map 首行（v1/v2 建树脚本均先写容器行）
+    course_name = args.course_name or next(iter(title2map), "")
+    _first = next(iter(title2map.values()), None)
+    if _first is None:
+        log("[错误] map 为空，找不到课程容器行")
         sys.exit(1)
+    course_node, course_obj = _first[0], _first[1]
     if not course_obj:
         course_obj = resolve_obj(course_node)
         if not course_obj:
@@ -356,7 +359,8 @@ def main():
 
     # 1) 课程清单
     course_md = gen_course_listing(course_name, chapters,
-                                   f"CPA{course_name}科目名师课全程知识详解，按教材章节顺序组织，每章含若干知识点单篇。")
+                                   f"CPA{course_name}科目名师课全程知识详解，按教材章节顺序组织，每章含若干知识点单篇。",
+                                   title2map)
     course_file = out_dir / f"__课程清单_{course_name}.md"
     course_file.write_text(course_md, encoding="utf-8")
     log(f"[生成] 课程清单 {course_name}（{len(chapters)} 章，{sum(c[2] for c in chapters)} 篇）→ {course_file.name}")
@@ -369,7 +373,7 @@ def main():
 
     # 2) 每章清单
     for name, ch_dir, posts, core in chapters:
-        ch_md = gen_chapter_listing(name, ch_dir)
+        ch_md = gen_chapter_listing(name, ch_dir, title2map)
         if ch_md is None:
             continue
         ch_file = out_dir / f"{name}.md"
