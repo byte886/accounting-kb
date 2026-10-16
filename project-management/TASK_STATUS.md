@@ -127,6 +127,8 @@
 
 ## 全局下一步（按优先级）
 
+0. **【新平台待办】中大网校·城乡规划师（用户 2026-10-16 提供，待启动）**：网站＝中大网校 `https://www.wangxiao.cn/ghs/`（注册城乡规划师频道）；课程学习平台＝`http://tg.wangxiao.cn/market/cxghs.html`；**4 门课**＝城乡规划原理 / 城乡规划相关知识 / 城乡规划管理与法规 / 城乡规划实务（城乡规划师考试四科）。**凭据**＝`.secrets/zhongda_credentials.enc`（AES-256-CBC 加密，账号 13809212346，主密码同既有 master.pass，明文不入文档）。**待办内容（按之了课堂工作流推演，待用户启动指令）**：① 用账号登录确认账号下 4 门课清单；② 评估下载→转码→生成 OKF 知识库可行性与视频必要性（字幕/音频替代 OCR 的预判）；③ 确定是否建独立知识空间/网盘结构；④ 记录每门课「是否下载视频/是否转知识库」状态。
+
 1. **知识详解本地生成（AI 主线，✅全部完成）**：按知识生成 SOP §2.12 逐章闭环（manifest 钉点→主干精讲 OCR 分段读→成稿+手写章 README→`okf_validate` E=0→find 现算计数→回写 three_tracks→单章 commit/push）。**六科知识点 596/596 + 108 章 README + 12 篇课程全局篇全部完成！** 税法第 10 章「房产税法、契税法和土地增值税法」已从 3 个合并文件拆分为 7 个独立知识点文件（与 manifest point_id 对应），整章 OKF E=0。六科课程全局篇（《考试指导速查手册》《课程做题思路解析》各6科共12篇）全部生成完成。总账与实时计数唯一真相＝`data/_workspace/_account/ep3/three_tracks_status.md`，本文件不抄计数。
 2. **视频 H.265 压缩（后台 nohup）**：`scripts/compress_ep3_videos.py` 断点续跑（CRF30/libx265、顺序 战略→审计→经济法→财管→税法→会计）；某课全部 hevc 后才传该课压缩版 videos。存活/done 看 `compress_state.jsonl` 与日志，断了按 video-processing SOP 用 `nohup ... & disown` 续跑（hevc 自动跳过）。
 3. **百度网盘**：6 科 notes 已收口；只在某课压缩全完后传该课压缩版 videos、知识详解成品生成后同步；旧 465 讲未压缩视频保留不折腾（方案甲）。
