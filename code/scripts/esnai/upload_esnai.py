@@ -33,6 +33,7 @@ WORKSPACE = pathlib.Path(os.environ.get("ESNAI_WORKSPACE") or REPO_ROOT / "data"
 SELECTED = WORKSPACE / "selected.json"
 MEDIA = pathlib.Path(os.environ.get("ESNAI_LOCAL_ROOT") or REPO_ROOT / "data" / "上海国家会计学院" / "资产评估")
 STATE = WORKSPACE / "upload_state.jsonl"
+COMPRESS_STATE = WORKSPACE / "compress" / "compress_state.jsonl"
 DEFAULT_ROOT = "/apps/CPA课程归档/会计知识库/上海国家会计学院/资产评估"
 TEACHERS = ["赵强", "鲁杰钢", "季璐璐", "唐章奇", "周越", "石玮",
             "陈少瑜", "丘开浪", "肖毅", "鲁杰刚"]
@@ -99,16 +100,38 @@ def append_state(rec: dict):
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+def load_finalized() -> set:
+    """压缩已成功判定（done/noshrink）、文件已锁定不再变的成品相对路径集合。"""
+    finalized = set()
+    if COMPRESS_STATE.exists():
+        for ln in COMPRESS_STATE.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            try:
+                rec = json.loads(ln)
+                if rec.get("status") in ("done", "noshrink"):
+                    finalized.add(rec.get("file"))
+            except Exception:
+                pass
+    return finalized
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=DEFAULT_ROOT)
     ap.add_argument("--only", help="只传指定 courseWareId")
+    ap.add_argument("--finalized-only", action="store_true",
+                    help="只传压缩已判定定稿（done/noshrink）的课，未压完的跳过")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     items = build_items()
     if args.only:
         items = [x for x in items if x["cw"] == args.only]
+    if args.finalized_only:
+        finalized = load_finalized()
+        items = [x for x in items
+                 if str(x["mp4"].relative_to(MEDIA)) in finalized]
     if not items:
         sys.exit("无待传课程")
 

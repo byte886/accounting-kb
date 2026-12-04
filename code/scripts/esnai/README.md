@@ -24,7 +24,7 @@
 | `run_batch.js` | 批量编排：每门依次 capture → download → merge，单门失败不中断，状态落工作区 | `node scripts/esnai/run_batch.js [--only 5,6,7]` |
 | `compress_videos.py` | 批量 H.265 重压（libx265/CRF30/AAC 96k/faststart）；幂等、断点续跑、全局单实例；重压后未严格缩小则保留原片（noshrink） | `python3 scripts/esnai/compress_videos.py [--dry-run|--report|--limit N|--crf|--jobs]` |
 | `decode_check.py` | 成品整段解码错误帧扫描（只读不重编码）：`ffmpeg -v error` 全片解码统计 error 行，结果追加工作区 `decode_check.jsonl` | `python3 scripts/esnai/decode_check.py [--only <cw>] [--report]` |
-| `upload_esnai.py` | 按「讲师」分组上传成品 mp4 到网盘；优先按采集 meta 的 `courseName` 定位本地目录（关键词匹配仅回退）；远端已存在且大小一致则跳过；状态追加工作区 | `BAIDU_ENC_PASS=… python3 scripts/esnai/upload_esnai.py [--dry-run] [--only <cw>] [--root <路径>]` |
+| `upload_esnai.py` | 按「讲师」分组上传成品 mp4 到网盘；优先按采集 meta 的 `courseName` 定位本地目录（关键词匹配仅回退）；远端已存在且大小一致则跳过；`--finalized-only` 只传压缩已判定定稿（done/noshrink）的课，未压完的跳过；状态追加工作区 | `BAIDU_ENC_PASS=… python3 scripts/esnai/upload_esnai.py [--dry-run] [--only <cw>] [--finalized-only] [--root <路径>]` |
 
 **复用的通用工具**：`../netdisk/baidu_refresh.py`（refresh_token 刷新并回写加密密文，源/目标密文走 `BAIDU_CRED_FILE` / `BAIDU_CRED_OUT`）。
 
@@ -43,9 +43,9 @@ study.do 清单 → courses.json / selected.json
   → capture_course.js 采 pdx/playsafe/meta（cap/<cw>/）
   → download_course.js 解密 ts（raw/ts/）
   → merge_course.js 成品 mp4
-  → compress_videos.py 重压（可选，noshrink 保护）
+  → compress_videos.py 重压（可选，noshrink 保护；定稿一门即可并行上传一门）
   → decode_check.py 整段解码体检（只读）
-  → upload_esnai.py 按讲师分组上传网盘
+  → upload_esnai.py --finalized-only 按讲师分组补传定稿课程网盘
 ```
 
 ## 链路要点（平台专属，勿写进通用流程）
