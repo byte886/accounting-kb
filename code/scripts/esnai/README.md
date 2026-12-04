@@ -25,6 +25,7 @@
 | `compress_videos.py` | 批量 H.265 重压（libx265/CRF30/AAC 96k/faststart）；幂等、断点续跑、全局单实例；重压后未严格缩小则保留原片（noshrink） | `python3 scripts/esnai/compress_videos.py [--dry-run|--report|--limit N|--crf|--jobs]` |
 | `decode_check.py` | 成品整段解码错误帧扫描（只读不重编码）：`ffmpeg -v error` 全片解码统计 error 行，结果追加工作区 `decode_check.jsonl` | `python3 scripts/esnai/decode_check.py [--only <cw>] [--report]` |
 | `upload_esnai.py` | 按「讲师」分组上传成品 mp4 到网盘；优先按采集 meta 的 `courseName` 定位本地目录（关键词匹配仅回退）；远端已存在且大小一致则跳过；`--finalized-only` 只传压缩已判定定稿（done/noshrink）的课，未压完的跳过；状态追加工作区 | `BAIDU_ENC_PASS=… python3 scripts/esnai/upload_esnai.py [--dry-run] [--only <cw>] [--finalized-only] [--root <路径>]` |
+| `verify_uploads.py` | 上传完整性核对：存在性 + 远端 size==本地 size；`--pull-md5` 回拉云端副本做整体 MD5 逐字节强校验（慢，占下行带宽）。远端 list/filemetas 的 md5 为百度私有编码，不可与本地标准 MD5 直接比对 | `BAIDU_ENC_PASS=… python3 scripts/esnai/verify_uploads.py [--only <cw>] [--pull-md5]` |
 
 **复用的通用工具**：`../netdisk/baidu_refresh.py`（refresh_token 刷新并回写加密密文，源/目标密文走 `BAIDU_CRED_FILE` / `BAIDU_CRED_OUT`）。
 
@@ -46,6 +47,7 @@ study.do 清单 → courses.json / selected.json
   → compress_videos.py 重压（可选，noshrink 保护；定稿一门即可并行上传一门）
   → decode_check.py 整段解码体检（只读）
   → upload_esnai.py --finalized-only 按讲师分组补传定稿课程网盘
+  → verify_uploads.py 核对存在性/字节大小（--pull-md5 可选回拉整体 MD5 强校验）
 ```
 
 ## 链路要点（平台专属，勿写进通用流程）
