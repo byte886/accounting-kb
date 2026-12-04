@@ -27,6 +27,7 @@
 | 侦查/PoC 网络采集 | 3 | 持久化浏览器 PoC、Playwright 网络钩子注入与导出（备用/备查路线） |
 | 高顿课程/讲义采集 | 3 | 正课 glive 讲义 CDN 批量下载；名师课 ep3(saasType13) 大纲梯度章节树清单、讲义 CDN 下载（scripts/cdp/） |
 | 之了课堂采集 | 7 | 目录/元数据（switchv2）、字幕（VTT 直链）、视频（m3u8→mp4）、知识库生成（build_kb），SOP 见 docs/development/tools/zlketang-sop.md（scripts/zlketang/） |
+| 上海国家会计学院（esnai）采集 | 8 | 登录辅助、课程清单、浏览器采集(pdx/key/meta)、纯 Node 下载解密、分片合并、批量编排、H.265 重压、按讲师网盘上传；polyv pdx 专用解密库在 `scripts/esnai/polyv/`；复用通用 cdp 连接与 netdisk 上传库（`scripts/esnai/`） |
 
 > **全量对齐（2026-09-05；2026-09-07 增补）**：历史脚本已一次性补登；2026-09-07 多课程/并行化改造新增单课总编排器 `run_course_pipeline.sh` 与并发标准件 `lib/parallel.sh`（见「课程配置」末小节），并同步更新各去硬编码脚本条目。新增脚本必须按文末「维护规则」同步登记，并定期用 `ls scripts/ scripts/cdp scripts/ocr scripts/knowledge scripts/lib` 核对，避免再次出现"在跑但没上台账"。
 
@@ -971,6 +972,12 @@ python3 scripts/knowledge/collect_point_questions.py --all
 | **用途** | 一次处理整章：`list`（列知识点与题量）/ `template`（生成带考点的头部模板）/ `assemble`（批量组装题答）/ `frontmatter`（批量加 OKF frontmatter） |
 | **用法** | `python3 scripts/knowledge/batch_build_chapter.py <list\|template\|assemble\|frontmatter> ...` |
 | **相关文档** | knowledge-detail-build-sop.md、知识生成 SOP §2.12 |
+
+---
+
+## 十二、站点专用：上海国家会计学院 esnai（位于 `scripts/esnai/`）
+
+> esnai.net（上海国家会计学院远程教育网，`ce.esnai.net`）站点专用脚本与 polyv `.pdx` 专用解密库；浏览器连接复用 `../cdp/connect_browser.js`，网盘上传复用 `../netdisk/baidu_upload.py`。脚本清单、环境变量、链路要点见站点目录 README：[`scripts/esnai/README.md`](esnai/README.md)。
 
 ---
 

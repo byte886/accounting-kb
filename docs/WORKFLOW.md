@@ -65,7 +65,7 @@
 
 ## 多平台适配与平台接入层（强制认知）
 
-> 本项目持续接入课程平台（已实证：高顿 gaodun、之了课堂 zlketang，后续还会有更多）。**四阶段流水线是平台无关的统一骨架**；平台差异只发生在"接入层"，禁止把平台专属逻辑混入通用流程。权威方法论＝[多平台统一流水线与新平台接入](project-management/memory/concepts/workflow-multi-platform-pipeline.md)（OKF 工程记忆）。
+> 本项目持续接入课程平台（已实证：高顿 gaodun、之了课堂 zlketang、上海国家会计学院 esnai，后续还会有更多）。**四阶段流水线是平台无关的统一骨架**；平台差异只发生在"接入层"，禁止把平台专属逻辑混入通用流程。权威方法论＝[多平台统一流水线与新平台接入](project-management/memory/concepts/workflow-multi-platform-pipeline.md)（OKF 工程记忆）。
 
 ### 平台接入层（每个平台一套）
 
@@ -73,6 +73,7 @@
 |---|---|---|---|
 | 高顿 | `docs/development/api/gaodun-exam-api.md`、`docs/development/guides/exam-workflow.md` | `code/scripts/cdp/*`（做题/试卷接口链路） | 阶段②做题/交卷（接口为主 UI 兜底）；讲义 PDF+OCR |
 | 之了课堂 | `docs/development/tools/zlketang-sop.md` | `code/scripts/zlketang/*`（讲义 point 直取/字幕/作业 AES 解密/答疑/考点树） | **零做题只读采集**（风控红线）；讲义 HTML 文本级直取免 OCR；素材统一落 `data/之了课堂/CPA/{课程}/原始资源/` |
+| 上海国家会计学院 esnai | `code/scripts/esnai/README.md`（站点 README 内链路要点小节） | `code/scripts/esnai/*`（polyv `.pdx` 采集/下载解密/合并/重压/上传；专用库 `esnai/polyv/`） | **零做题只读采集**；视频走 polyv pdx 加密清单（非 m3u8）；素材落 `data/上海国家会计学院/资产评估/`，按讲师分组上传网盘 |
 
 ### 新平台接入 7 步清单（简版，详见 concept）
 

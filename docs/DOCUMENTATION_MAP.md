@@ -173,6 +173,7 @@
 | 大任务执行规范 | `docs/project-management/standards/BATCH_TASK_EXECUTION.md` | 检查点、预警、异常恢复 |
 | 脚本说明 | `code/scripts/README.md` | 所有脚本的用途、参数、可靠性 |
 | 之了课堂采集脚本说明 | `code/scripts/zlketang/README.md` | zlketang 采集/转文稿/知识库脚本清单（讲义 point 直取、字幕、作业 AES 解密、答疑、考点树/档案卡、下载视频） |
+| 上海国家会计学院 esnai 采集脚本说明 | `code/scripts/esnai/README.md` | esnai 采集/下载解密/合并/重压/上传脚本清单、polyv pdx 专用解密库、链路要点与环境变量 |
 | 开发文档索引 | `docs/development/README.md` | 开发文档快速索引 |
 | 高顿作业接口档案 | `docs/development/api/gaodun-exam-api.md` | 做题链路接口契约、ID映射、JWT鉴权与最小作答时长风控（接口为主路线） |
 | 项目管理索引 | `docs/project-management/README.md` | 项目管理文档快速索引 |
