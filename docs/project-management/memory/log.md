@@ -4,6 +4,10 @@
 > 业务与代码的完整变更时间线看仓库根 `CHANGELOG.md`；本页不重复业务流水。
 > 规则：日期标题 `## YYYY-MM-DD`，最新在最上（倒序）。
 
+## 2026-12-04
+
+- **Update（workflow-multi-platform-pipeline）**：esnai（上海国家会计学院远程教育网）作为第三实证平台补入素材形态矩阵与专属坑清单；新增 `esnai-readme` 源指针到 `code/scripts/esnai/README.md`。esnai 为纯视频只读归档（无讲义/字幕/作业/答疑/考点树），视频走 polyv `.pdx` 加密清单、playsafe 一次性返回、脱离浏览器时序 Node 自造 token 一律 403；通用四阶段骨架与接入层隔离结论不变。AI 编译，未标 verified。
+
 ## 2026-09-19
 
 - **Update（workflow-netdisk-hevc-sync / workflow-video-hevc-compression）**：六科 hevc 网盘主线终态完成（2026-09-19 晚），沉淀 5 条收尾结论：①**含讲义整科终核口径**——目标机只拷视频压、无 notes，仅配 `videos` 子目录 rc0（整科比会报"网盘多 notes"假差异，会计曾报 10 处皆此）；会计/财管 hevc 必须 rsync 回传讲义最全的本机后，再跑"原始资源"根整科 rc0；六科含讲义整科全部 rc0、2062 视频全 hevc 上云。②**空讲义占位目录假差异**——本地空目录（源站该专题无独立讲义、内容在合集 PDF）对象存储不保留，verify 报"目录缺失-网盘"但文件数相等；确认无知识缺口后 rmdir 收口（**不**改 verify 静默忽略空目录，保留其发现能力）。③**rsync 回传实操**——macOS 自带 openrsync(protocol29)，`-ani` itemize 判变更（`>f` 传内容、`.d..t` 仅目录时间戳），大文件偶发 `hash does not match, will redo` 单文件自愈（本次 10 次终 rc0），回传后必须 ffprobe 全量双保险（verify 只比字节大小、不验可解码）。④**logs 目录运行中被删静默停摆**——总管仅启动时 mkdir logs，被跨窗口清理删除后 `>>` 重定向失败、nohup 子进程静默不起（税法空转 3.5h），改为每轮巡检+start 函数内 mkdir；log_done awk/grep 加 LC_ALL=C 防 GBK 乱码（详见 I-017）。⑤**看门时序**——完成判定必须整段先于启动判定，否则传齐秒退后被每轮重拉且 `>` 覆盖日志、永不写 done 空转（目标机看门 09-18 已修，结论补记）。另：任务终态后 `launchctl unload` 本机总管防登录空跑、两台 pmset 恢复默认；目标机临时适配若上游已含等价功能，`git stash` 后 `pull --ff-only` 取权威版、不在目标机维护分叉。AI 编译，未标 verified。
