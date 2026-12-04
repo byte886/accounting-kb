@@ -131,6 +131,22 @@ def append_state(rec: dict):
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+def load_done_set() -> set:
+    """已成功判定（done / noshrink）的文件相对路径集合；fail 不纳入，允许重试。"""
+    done = set()
+    if STATE_JSONL.exists():
+        for ln in STATE_JSONL.read_text(encoding="utf-8").splitlines():
+            if not ln.strip():
+                continue
+            try:
+                rec = json.loads(ln)
+                if rec.get("status") in ("done", "noshrink"):
+                    done.add(rec.get("file"))
+            except Exception:
+                pass
+    return done
+
+
 def report(files):
     n_hevc = n_h264 = n_other = 0
     sum_in = 0
@@ -160,7 +176,8 @@ def main():
     args = ap.parse_args()
 
     files = collect()
-    log(f"扫描到成品 mp4 共 {len(files)}（按体量从小到大）")
+    done_set = load_done_set()
+    log(f"扫描到成品 mp4 共 {len(files)}（按体量从小到大），已判定 {len(done_set)} 门跳过")
 
     if args.report or args.dry_run:
         report(files)
@@ -181,6 +198,9 @@ def main():
     for p in files:
         c, w, h, dur = probe(p)
         if c == "hevc":
+            skip += 1
+            continue
+        if str(p.relative_to(MEDIA_ROOT)) in done_set:
             skip += 1
             continue
         free_gb = shutil.disk_usage(str(p)).free / 1e9
