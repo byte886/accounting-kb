@@ -34,7 +34,8 @@ SELECTED = WORKSPACE / "selected.json"
 MEDIA = pathlib.Path(os.environ.get("ESNAI_LOCAL_ROOT") or REPO_ROOT / "data" / "上海国家会计学院" / "资产评估")
 STATE = WORKSPACE / "upload_state.jsonl"
 DEFAULT_ROOT = "/apps/CPA课程归档/会计知识库/上海国家会计学院/资产评估"
-TEACHERS = ["赵强", "鲁杰钢", "季璐璐", "唐章奇", "周越", "石玮"]
+TEACHERS = ["赵强", "鲁杰钢", "季璐璐", "唐章奇", "周越", "石玮",
+            "陈少瑜", "丘开浪", "肖毅", "鲁杰刚"]
 
 
 def norm(s: str) -> str:
@@ -46,13 +47,26 @@ def build_items():
     local_dirs = {norm(d.name): d for d in MEDIA.iterdir() if d.is_dir()}
     items = []
     for it in sel:
-        core = re.sub("|".join(TEACHERS) + r"|\d\.?\d*学时", "", it["title"])
-        core = norm(core)
+        cw = str(it["courseWareId"])
         hit = None
-        for k, d in local_dirs.items():
-            if core[:6] in k or k[:6] in core:
-                hit = d
-                break
+        # 优先：采集 meta 的 courseName 权威定位（避免同前缀准则解读互相错配）
+        meta_path = WORKSPACE / "cap" / cw / "meta.json"
+        if meta_path.exists():
+            try:
+                name = json.loads(meta_path.read_text(encoding="utf-8")).get("courseName")
+                d = MEDIA / name
+                if d.is_dir() and list(d.glob("*.mp4")):
+                    hit = d
+            except Exception:
+                hit = None
+        # 回退：标题关键词模糊匹配
+        if hit is None:
+            core = re.sub("|".join(TEACHERS) + r"|\d\.?\d*学时", "", it["title"])
+            core = norm(core)
+            for k, d in local_dirs.items():
+                if core[:6] in k or k[:6] in core:
+                    hit = d
+                    break
         if hit is None:
             raise SystemExit(f"未匹配本地目录: {it['title']}")
         mp4 = [p for p in hit.glob("*.mp4") if not p.name.startswith(".compress_tmp")]
