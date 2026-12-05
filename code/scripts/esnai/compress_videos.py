@@ -24,7 +24,7 @@ compress_videos.py — esnai 资产评估课程批量 H.265 重压（幂等 / �
 import argparse, fcntl, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 MEDIA_ROOT = Path(os.environ.get("ESNAI_LOCAL_ROOT") or REPO_ROOT / "data" / "上海国家会计学院" / "资产评估")
 WORKSPACE = Path(os.environ.get("ESNAI_WORKSPACE") or REPO_ROOT / "data" / "_workspace" / "esnai")
 STATE_DIR = WORKSPACE / "compress"
@@ -76,10 +76,12 @@ def collect():
     for p in MEDIA_ROOT.rglob("*.mp4"):
         if p.name.startswith(TMP_PREFIX):
             continue
-        if "raw" in p.relative_to(MEDIA_ROOT).parts:
+        rel = p.relative_to(MEDIA_ROOT)
+        if "raw" in rel.parts:
             continue
-        # 成品 mp4 直接位于某课程目录根部（深度 1）
-        if p.parent.parent == MEDIA_ROOT:
+        parts = rel.parts
+        # 成品在课程目录根部，或落在「原始资源/videos/」下
+        if p.parent.parent == MEDIA_ROOT or ("原始资源" in parts and "videos" in parts):
             out.append(p)
     return sorted(out, key=lambda x: x.stat().st_size)
 

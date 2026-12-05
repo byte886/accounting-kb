@@ -9,7 +9,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ESNAI_DIR="$SCRIPT_DIR"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 WORKSPACE="${ESNAI_WORKSPACE:-$REPO_ROOT/data/_workspace/esnai}"
 mkdir -p "$WORKSPACE"
 LOG="$WORKSPACE/pipeline_rest.log"

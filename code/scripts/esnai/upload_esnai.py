@@ -28,7 +28,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "netdisk"))
 import baidu_upload as bu  # noqa: E402
 
-REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
+REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
 WORKSPACE = pathlib.Path(os.environ.get("ESNAI_WORKSPACE") or REPO_ROOT / "data" / "_workspace" / "esnai")
 SELECTED = WORKSPACE / "selected.json"
 MEDIA = pathlib.Path(os.environ.get("ESNAI_LOCAL_ROOT") or REPO_ROOT / "data" / "上海国家会计学院" / "资产评估")
@@ -41,6 +41,14 @@ TEACHERS = ["赵强", "鲁杰钢", "季璐璐", "唐章奇", "周越", "石玮",
 
 def norm(s: str) -> str:
     return re.sub(r"[《》（）()—\-·、\s]", "", s)
+
+
+def find_mp4(d: pathlib.Path) -> list:
+    """顶层优先，未命中再递归（兼容「原始资源/videos/」层级）。"""
+    top = [p for p in d.glob("*.mp4") if not p.name.startswith(".compress_tmp")]
+    if top:
+        return top
+    return [p for p in d.glob("**/*.mp4") if not p.name.startswith(".compress_tmp")]
 
 
 def build_items():
@@ -56,7 +64,7 @@ def build_items():
             try:
                 name = json.loads(meta_path.read_text(encoding="utf-8")).get("courseName")
                 d = MEDIA / name
-                if d.is_dir() and list(d.glob("*.mp4")):
+                if d.is_dir() and find_mp4(d):
                     hit = d
             except Exception:
                 hit = None
@@ -70,7 +78,7 @@ def build_items():
                     break
         if hit is None:
             raise SystemExit(f"未匹配本地目录: {it['title']}")
-        mp4 = [p for p in hit.glob("*.mp4") if not p.name.startswith(".compress_tmp")]
+        mp4 = find_mp4(hit)
         if not mp4:
             raise SystemExit(f"缺成品 mp4: {hit}")
         items.append({

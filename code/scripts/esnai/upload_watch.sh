@@ -11,7 +11,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ESNAI_DIR="$SCRIPT_DIR"
 NETDISK_DIR="$(cd "$SCRIPT_DIR/../netdisk" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 WORKSPACE="${ESNAI_WORKSPACE:-$REPO_ROOT/data/_workspace/esnai}"
 LOG="$WORKSPACE/upload_watch.log"
 TOTAL="${TOTAL:-20}"
