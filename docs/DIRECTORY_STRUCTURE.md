@@ -55,7 +55,7 @@ accounting-kb/
 │   ├── venvs/                     # 工具链虚拟环境（transcription/ocr；gitignore 忽略）
 │   └── node_modules/               # Node 依赖（puppeteer-core 等，gitignore 忽略）
 ├── .secrets/                      # 加密凭证（*.enc；*.json/*.txt 忽略）
-├── data/                          # 本地运行数据，整体 gitignore（见第二章）：「高顿」课程库实体目录（ADR-021 去软链）+「_workspace」唯一运行时工作区
+├── data/                          # 本地运行数据，整体 gitignore（见第二章）：各平台课程库实体目录（高顿/之了课堂/上海国家会计学院；ADR-021 去软链）+「_workspace」唯一运行时工作区
 └── README.md / AGENTS.md / CHANGELOG.md / LICENSE / .gitignore
 ```
 
@@ -67,11 +67,11 @@ accounting-kb/
 
 ## 二、本地运行数据（data，整体 gitignore）
 
-`data/` 顶层只有两个条目，职责正交、不再把过程件散落在课程目录或 data 根：
+`data/` 顶层为各平台课程库实体目录 + 唯一运行时工作区，职责正交、不再把过程件散落在课程目录或 data 根：
 
 ```
 data/
-├── 高顿/                          # 课程库实体目录（原桌面软链已移除，ADR-021）：只放「原始资源 + 知识详解」两层成品/原料（传网盘）
+├── <平台>/                        # 课程库实体目录（高顿/之了课堂/上海国家会计学院；原桌面软链已移除，ADR-021）：只放「原始资源 + 知识详解」两层成品/原料（传网盘）
 └── _workspace/                     # 唯一运行时工作区：所有过程件（gitignore·不传网盘·不同步飞书，ADR-016）
 ```
 

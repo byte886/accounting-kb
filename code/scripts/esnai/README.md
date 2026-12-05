@@ -8,7 +8,7 @@
 
 ## 路径与凭证（不写死绝对路径）
 
-- 成品目录：`ESNAI_LOCAL_ROOT`（默认仓内 `data/上海国家会计学院/资产评估`）
+- 成品目录：`ESNAI_LOCAL_ROOT`（默认仓内 `data/上海国家会计学院/资产评估`）；成品 mp4 落在 `<课程>/原始资源/videos/` 子层级
 - 采集/状态工作区：`ESNAI_WORKSPACE`（默认仓内 `data/_workspace/esnai`）
 - 登录证件号/身份证：`ESNAI_CERT` / `ESNAI_IDCARD`；网盘凭证：`BAIDU_ENC_PASS`。均走环境变量，不落盘。
 
