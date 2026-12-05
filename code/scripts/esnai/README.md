@@ -26,6 +26,8 @@
 | `decode_check.py` | 成品整段解码错误帧扫描（只读不重编码）：`ffmpeg -v error` 全片解码统计 error 行，结果追加工作区 `decode_check.jsonl` | `python3 scripts/esnai/decode_check.py [--only <cw>] [--report]` |
 | `upload_esnai.py` | 按「讲师」分组上传成品 mp4 到网盘；优先按采集 meta 的 `courseName` 定位本地目录（关键词匹配仅回退）；远端已存在且大小一致则跳过；`--finalized-only` 只传压缩已判定定稿（done/noshrink）的课，未压完的跳过；状态追加工作区 | `BAIDU_ENC_PASS=… python3 scripts/esnai/upload_esnai.py [--dry-run] [--only <cw>] [--finalized-only] [--root <路径>]` |
 | `verify_uploads.py` | 上传完整性核对：存在性 + 远端 size==本地 size；`--pull-md5` 回拉云端副本做整体 MD5 逐字节强校验（慢，占下行带宽）。远端 list/filemetas 的 md5 为百度私有编码，不可与本地标准 MD5 直接比对 | `BAIDU_ENC_PASS=… python3 scripts/esnai/verify_uploads.py [--only <cw>] [--pull-md5]` |
+| `pipeline_rest.sh` | 后台衔接编排：等当前压缩实例退出 → 第二次幂等压缩（跳过已判定）→ 全量解码扫描；串行不抢核，日志落工作区 | `bash scripts/esnai/pipeline_rest.sh`（可配 `ESNAI_WORKSPACE` / `ESNAI_LOCAL_ROOT`） |
+| `upload_watch.sh` | 定稿即传后台轮询：等已有上传实例退出后周期补传定稿课程，归档满 `TOTAL`（默认 20）门自动退出；本轮失败先刷新 token 下一轮重试 | `BAIDU_ENC_PASS=… bash scripts/esnai/upload_watch.sh`（可配 `ESNAI_WORKSPACE` / `ESNAI_LOCAL_ROOT` / `TOTAL`） |
 
 **复用的通用工具**：`../netdisk/baidu_refresh.py`（refresh_token 刷新并回写加密密文，源/目标密文走 `BAIDU_CRED_FILE` / `BAIDU_CRED_OUT`）。
 
